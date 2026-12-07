@@ -1,40 +1,52 @@
-# Home Assistant – Fully Kiosk Screensaver
+# Home Assistant – Fully Screensaver
 
-Standalone screensaver page for Fully Kiosk Browser. It reads a Markdown card from a Home Assistant dashboard created through the UI, renders its Jinja template through Home Assistant's WebSocket API, and applies a configurable pixel shift.
+Page Web autonome pour afficher une carte Markdown d'un dashboard Home Assistant dans **Fully Kiosk Browser**, sans iframe et sans intégration Home Assistant tierce.
 
-## Status
+La configuration Lovelace reste la source du contenu. Home Assistant exécute les templates Jinja ; la page reçoit le résultat par WebSocket et le met à jour sans recharger l'écran. Un Pixel Shift indépendant déplace légèrement l'affichage pour éviter de laisser les mêmes pixels immobiles.
 
-Initial project overview committed. The complete **0.1.0** source package is currently provided separately; it has not yet been committed to this repository.
+- [Installation](docs/INSTALLATION_FR.md)
+- [Fonctionnement et compatibilité](docs/ARCHITECTURE_FR.md)
+- [Sécurité](SECURITY.md)
+- [English documentation](README_EN.md)
 
-## Features
+## Fonctionnalités
 
-- No third-party Home Assistant integration.
-- Standalone page; no Home Assistant iframe.
-- Live template updates through Home Assistant's WebSocket `render_template` subscription.
-- Configurable dashboard, view and Markdown-card selection.
-- Configurable pixel shifting to reduce the risk of image retention.
-- French and English installation and architecture documentation.
-- Unit tests and GitHub Actions CI for Node.js 22 and 24.
+- Lecture d'un dashboard en mode stockage/UI avec la commande WebSocket native `lovelace/config`.
+- Sélection d'une vue et d'une carte Markdown, y compris dans les conteneurs Lovelace courants.
+- Rendu des templates par la commande WebSocket Core `render_template`.
+- Mises à jour en direct quand les entités référencées par le template changent.
+- Détection des modifications de configuration du dashboard par relecture périodique (toutes les 5 minutes par défaut).
+- Pixel Shift paramétrable : intervalle de 10 à 3 600 secondes et amplitude de 1 à 10 pixels.
+- Reconnexion WebSocket automatique avec temporisation progressive.
+- Token conservé dans le stockage local du navigateur ; aucun secret dans les fichiers ou l'URL.
+- Aucun script ni service tiers chargé depuis un CDN ; pas d'iframe.
 
-## Compatibility and security notes
+## Limites à connaître
 
-- Dashboard configuration is retrieved through the native `lovelace/config` WebSocket command. Although used by the Home Assistant frontend, it is not documented as a stable external-client API. Compatibility should be rechecked when upgrading Home Assistant.
-- The long-lived access token is stored in the browser's local storage. Use a dedicated, non-administrator Home Assistant account and protect access to the device and browser profile.
-- The standalone Markdown renderer intentionally supports a safe Markdown subset. It does not reproduce every Home Assistant frontend feature (for example, full MDI rendering or arbitrary HTML).
+Cette première version utilise un petit moteur Markdown autonome et sécurisé, pas le composant frontend complet de Home Assistant. Il prend en charge les titres, paragraphes, retours à la ligne, listes simples, tableaux GFM, citations, blocs de code, emphase, liens, images, séparateurs, ainsi que des rendus de remplacement pour `ha-icon` et `ha-alert`.
 
-## Quick start
+Les éléments suivants ne sont pas reproduits à l'identique : icônes MDI (elles sont remplacées par un symbole générique avec leur nom en info-bulle), éléments personnalisés HA, Mermaid, QR codes, HTML arbitraire, listes imbriquées et certaines extensions Markdown. Le HTML arbitraire est volontairement affiché comme du texte pour éviter l'injection de contenu actif. **Il faudra vérifier le rendu avec le contenu réel de la carte avant de considérer cette version comme finalisée.**
 
-1. Extract the application source package.
-2. Copy the application files to a directory served by Home Assistant, for example `/config/www/fully-screensaver/`.
-3. Open `/local/fully-screensaver/index.html` in Fully Kiosk.
-4. Configure the dashboard URL path, view path, Markdown card index, and dedicated user's long-lived access token.
-5. Follow `docs/INSTALLATION_FR.md` or `docs/INSTALLATION_EN.md`.
+La lecture de la configuration UI repose sur `lovelace/config`, une commande WebSocket native du Core également utilisée par le frontend officiel, mais qui n'est pas documentée comme contrat public stable pour les clients externes. Voir [Architecture et compatibilité](docs/ARCHITECTURE_FR.md).
 
-## Development
+## Démarrage rapide
 
-Requires Node.js 22 or 24.
+1. Copier le contenu du dépôt dans `/config/www/fully-screensaver/`.
+2. Ouvrir `https://ADRESSE-HA/local/fully-screensaver/index.html` dans Fully Kiosk.
+3. Créer un utilisateur Home Assistant dédié non administrateur, autorisé à consulter le dashboard et les entités nécessaires.
+4. Créer un token longue durée pour cet utilisateur.
+5. Dans les paramètres de la page, renseigner le `url_path` du dashboard, le chemin de la vue, l'index de la carte Markdown et le token.
+6. Dans Fully Kiosk, utiliser cette URL comme **Screensaver Wallpaper URL**.
+
+Guide détaillé : [docs/INSTALLATION_FR.md](docs/INSTALLATION_FR.md).
+
+## Développement
+
+Prérequis : Node.js 22 ou 24.
 
 ```bash
-npm run check
 npm test
+npm run check
 ```
+
+Le dépôt ne nécessite aucune dépendance npm à installer.

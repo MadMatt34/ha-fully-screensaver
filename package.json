@@ -1,0 +1,14 @@
+{
+  "name": "ha-fully-screensaver",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone Home Assistant Markdown dashboard renderer for Fully Kiosk with dynamic templates and pixel shifting.",
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.js && node --check src/config.js && node --check src/markdown.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

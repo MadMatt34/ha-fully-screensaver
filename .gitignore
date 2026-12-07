@@ -1,0 +1,14 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Node.js / test output
+node_modules/
+coverage/
+*.log
+
+# Local secrets and editor state
+.env
+.env.*
+.vscode/
+.idea/

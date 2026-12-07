@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101418">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>Home Assistant – Fully Screensaver</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main id="stage" aria-live="polite">
+      <section id="loading" class="message-panel">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-message">Initialisation…</p>
+      </section>
+      <article id="markdown-content" class="markdown-content" hidden></article>
+      <section id="error-panel" class="message-panel error-panel" hidden>
+        <h1>Écran de veille indisponible</h1>
+        <p id="error-message"></p>
+        <button id="error-settings" type="button">Ouvrir les paramètres</button>
+      </section>
+    </main>
+
+    <div id="status" class="status-pill" role="status">Déconnecté</div>
+    <button id="settings-toggle" class="settings-toggle" type="button" aria-label="Paramètres" title="Paramètres">
+      <span aria-hidden="true">⚙</span>
+    </button>
+
+    <dialog id="settings-dialog" class="settings-dialog">
+      <form id="settings-form" method="dialog">
+        <header class="dialog-header">
+          <div>
+            <h1>Configuration</h1>
+            <p>Connexion à Home Assistant et sélection de la carte Markdown.</p>
+          </div>
+          <button id="close-settings" class="icon-button" type="button" aria-label="Fermer">×</button>
+        </header>
+
+        <label>
+          URL du dashboard (url_path)
+          <input id="dashboard-path" name="dashboardPath" type="text" autocomplete="off" placeholder="dashboard-screensaver">
+          <small>La partie située après le nom d’hôte et avant le chemin de la vue. Sans slash initial.</small>
+        </label>
+
+        <label>
+          Chemin de la vue
+          <input id="view-path" name="viewPath" type="text" autocomplete="off" placeholder="Laisser vide pour la première vue">
+        </label>
+
+        <label>
+          Index de la carte Markdown
+          <input id="card-index" name="cardIndex" type="number" min="0" step="1" value="0" inputmode="numeric">
+          <small>Index à partir de 0 parmi les cartes Markdown de cette vue, y compris celles imbriquées dans des piles et sections.</small>
+        </label>
+
+        <label>
+          Token d’accès longue durée
+          <input id="access-token" name="accessToken" type="password" autocomplete="off" spellcheck="false" placeholder="Colle ici le token de l’utilisateur dédié">
+          <small>Le token est conservé dans le stockage local de ce navigateur. Il n’est jamais écrit dans les fichiers du projet ni dans l’URL.</small>
+        </label>
+
+        <div class="settings-grid">
+          <label>
+            Intervalle Pixel Shift (secondes)
+            <input id="shift-interval" name="shiftInterval" type="number" min="10" max="3600" step="5" value="60">
+          </label>
+          <label>
+            Amplitude (pixels)
+            <input id="shift-distance" name="shiftDistance" type="number" min="1" max="10" step="1" value="3">
+          </label>
+        </div>
+
+        <p class="security-note">
+          Sécurité : crée un compte Home Assistant dédié, non administrateur, qui peut consulter ce dashboard et les entités utilisées par ses templates. Un token longue durée donne les droits de cet utilisateur ; ne l’utilise pas avec un compte administrateur.
+        </p>
+
+        <div class="dialog-actions">
+          <button id="forget-token" class="secondary-button" type="button">Effacer le token</button>
+          <button class="primary-button" type="submit">Enregistrer et connecter</button>
+        </div>
+        <p id="settings-error" class="form-error" hidden></p>
+      </form>
+    </dialog>
+
+    <noscript>Cette page nécessite JavaScript.</noscript>
+  </body>
+</html>
